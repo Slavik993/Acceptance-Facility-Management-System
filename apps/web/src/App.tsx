@@ -12,6 +12,7 @@ import { FilteredEventFeed } from "./FeedFilter.js";
 import { Contacts } from "./Contacts.js";
 import { Leads } from "./Leads.js";
 import { Accounting } from "./Accounting.js";
+import { Crews } from "./Crews.js";
 import { NewProjectSheet } from "./NewProjectSheet.js";
 import { Roadmap } from "./Roadmap.js";
 import { ProjectList } from "./ProjectList.js";
@@ -704,6 +705,23 @@ export function App({ замечанияВПродукте = true }: { заме�
               <p className="empty__title">Раздел ведёт руководитель</p>
               <p className="empty__text">
                 Деньги заказчика — не ваш контур. Ваша работа кончается принятой позицией.
+              </p>
+            </div>
+          )}
+        </>
+      )}
+      {/* Бригады — раздел руководителя по тому же правилу, что и бухгалтерия:
+          в ответе суммы начислений, прорабу маршрут закрыт ролью. */}
+      {section === "crews" && (
+        <>
+          {cover("Бригады", ["Главная", "Бригады"])}
+          {state.user.role === "OWNER" ? (
+            <Crews onOpenProject={открытьОбъект} />
+          ) : (
+            <div className="empty">
+              <p className="empty__title">Раздел ведёт руководитель</p>
+              <p className="empty__text">
+                Начисления бригадам — не ваш контур. Ваша работа кончается принятой позицией.
               </p>
             </div>
           )}

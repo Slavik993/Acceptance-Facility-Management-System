@@ -2275,3 +2275,31 @@ export const reviewFeedbackSchema = z.object({
   message: "Укажите хотя бы одно поле: status, severity или note.",
 });
 export type ReviewFeedback = z.infer<typeof reviewFeedbackSchema>;
+
+/**
+ * Контроль бригад: кто из бригад, которым сегодня по графику работать,
+ * ничего не сдаёт. Только руководителю: сюда входят суммы начислений.
+ */
+export const crewStateSchema = z.enum(["в графике", "молчит", "свободна"]);
+export type CrewStateValue = z.infer<typeof crewStateSchema>;
+
+export const crewRowSchema = z.object({
+  brigadeId: z.string().uuid(),
+  brigadeName: z.string(),
+  state: crewStateSchema,
+  runningStages: z.array(z.object({ projectCode: z.string(), stageName: z.string() })),
+  acceptedInWindow: z.number().int().nonnegative(),
+  accruedWeek: kopecksString,
+  accruedTotal: kopecksString,
+  lastAcceptedOn: z.string().date().nullable(),
+  idleDays: z.number().int().nullable(),
+});
+export type CrewRowView = z.infer<typeof crewRowSchema>;
+
+export const crewControlViewSchema = z.object({
+  today: z.string().date(),
+  /** Порог молчания, дней: дольше него без приёмки идущий этап считается молчащим. */
+  idleThresholdDays: z.number().int().positive(),
+  rows: z.array(crewRowSchema),
+});
+export type CrewControlView = z.infer<typeof crewControlViewSchema>;

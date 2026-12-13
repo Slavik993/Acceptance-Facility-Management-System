@@ -30,6 +30,7 @@ import { Acceptance } from "./Acceptance.js";
 import { Expenses } from "./Expenses.js";
 import { Acts } from "./Acts.js";
 import { Report } from "./Report.js";
+import { WeeklyReport } from "./WeeklyReport.js";
 import { Tranches } from "./Tranches.js";
 import { BlueprintSheet } from "./BlueprintSheet.js";
 import { EstimateItemSheet } from "./EstimateItemSheet.js";
@@ -200,6 +201,7 @@ const TABS = [
   { key: "acceptance", label: "Приёмка" },
   { key: "expenses", label: "Чеки" },
   { key: "report", label: "Отчёт" },
+  { key: "weekly", label: "Неделя" },
   { key: "tranches", label: "Транши" },
   { key: "documents", label: "Документы" },
   { key: "files", label: "Файлы" },
@@ -386,7 +388,7 @@ export function ProjectCard({
      Состав повторяет разметку маршрутов сервера, но её не заменяет:
      спрятанная вкладка — это удобство, а не запрет. Запрет стоит в страже
      ролей, где заказчику закрыто всё, что не названо прямо. */
-  const ЗАКАЗЧИКУ: readonly Tab[] = ["overview", "work", "estimate", "report", "documents", "files"];
+  const ЗАКАЗЧИКУ: readonly Tab[] = ["overview", "work", "estimate", "report", "weekly", "documents", "files"];
   const tabList = ownerLevel(user.role)
     ? [...TABS, { key: "import" as const, label: "Импорт" }]
     : user.role === "CLIENT"
@@ -915,6 +917,18 @@ export function ProjectCard({
 
             <div role="tabpanel" id="panel-report" aria-labelledby="tab-report" hidden={tab !== "report"}>
               {tab === "report" && <Report code={project.code} отбор={отбор} onСброситьОтбор={onСброситьОтбор} />}
+            </div>
+
+            <div role="tabpanel" id="panel-weekly" aria-labelledby="tab-weekly" hidden={tab !== "weekly"}>
+              {tab === "weekly" && (
+                <WeeklyReport
+                  code={project.code}
+                  address={project.address}
+                  today={today}
+                  role={user.role}
+                  trancheRemainder={project.trancheRemainder}
+                />
+              )}
             </div>
 
             <div role="tabpanel" id="panel-tranches" aria-labelledby="tab-tranches" hidden={tab !== "tranches"}>

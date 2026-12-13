@@ -21,6 +21,7 @@ export const SECTIONS = [
   { key: "projects", label: "Проекты", icon: "#i-object" },
   { key: "contacts", label: "Контакты", icon: "#i-people" },
   { key: "accounting", label: "Бухгалтерия", icon: "#i-money" },
+  { key: "crews", label: "Бригады", icon: "#i-people" },
 ] as const;
 
 /**

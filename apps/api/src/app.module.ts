@@ -36,6 +36,8 @@ import { LeadRetentionService } from "./leads/lead-retention.service";
 import { LeadsController } from "./leads/leads.controller";
 import { AccountingService } from "./accounting/accounting.service";
 import { AccountingController } from "./accounting/accounting.controller";
+import { CrewsService } from "./crews/crews.service";
+import { CrewsController } from "./crews/crews.controller";
 import { InboxService } from "./inbox/inbox.service";
 import { InboxController } from "./inbox/inbox.controller";
 import { FilesService } from "./files/files.service";
@@ -55,7 +57,7 @@ import { HealthController } from "./health.controller";
     TemplatesController,
     BlueprintsController,
     PeopleController, TranchesController, LeadsController,
-    AccountingController,
+    AccountingController, CrewsController,
     InboxController,
     FilesController,
     FeedbackController,
@@ -74,7 +76,7 @@ import { HealthController } from "./health.controller";
     TranchesService,
     LeadsService,
     LeadRetentionService,
-    AccountingService,
+    AccountingService, CrewsService,
     InboxService,
     FilesService,
     FeedbackService,

@@ -3,7 +3,7 @@
    ========================================================================= */
 
 /* --- 5.9 Кнопки ----------------------------------------------------------
-   Высота 40 px на десктопе, 48 px на мобильном. Состояние загрузки —
+   Высота 44 px на десктопе, 48 px на мобильном. Состояние загрузки —
    спиннер внутри кнопки, ширина не меняется. Кнопка называет действие.   */
 .btn {
   display: inline-flex;
@@ -25,6 +25,7 @@
 
 .btn--primary   { background: var(--accent); color: var(--accent-ink); }
 .btn--primary:hover:not([disabled]) { background: var(--accent-hover); }
+.btn--primary:active:not([disabled]) { background: var(--accent-hover); }
 /* Обратная связь касания на мобильных. */
 @media (max-width: 767px) {
   .btn:active { opacity: 0.8; transform: scale(0.98); }
@@ -46,6 +47,7 @@
 .btn--outline:hover:not([disabled]) { background: var(--accent-soft); }
 
 .btn--danger    { background: var(--danger); color: var(--ink-inv); }
+.btn--danger:hover:not([disabled]) { background: color-mix(in srgb, var(--danger) 88%, var(--ink)); }
 
 .btn--touch     { height: var(--control-h-touch); font-size: var(--fs-h3); }
 /* Кнопка в вертикальной группе не растягивается на всю ширину полотна:
@@ -57,7 +59,7 @@
    языком браузера — «Choose File» посреди русского интерфейса — и не
    поддаётся оформлению. Настоящий input скрыт, но остаётся в порядке
    обхода и получает фокус; видимая часть — обычная вторичная кнопка. */
-.filefield { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.filefield { position: relative; display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .filefield input[type="file"] { position: absolute; inline-size: 1px; block-size: 1px;
   padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .filefield__button { display: inline-flex; align-items: center; justify-content: center;
@@ -207,8 +209,9 @@
      а не как различие ролей. */
   border-radius: var(--radius-md);
   color: var(--ink);
-  font-size: var(--fs-body);
-  /* Предотвращает зум на iPhone при фокусе. */
+  /* 16 px — нижняя граница, ниже которой iOS Safari приближает страницу при
+     фокусе. Значение держится на всех экранах, мобильное правило его не
+     переопределяет. */
   font-size: 16px;
 }
 .input::placeholder { color: var(--ink-3); }
@@ -218,7 +221,6 @@
 @media (max-width: 767px) {
   .input {
     padding: 0 var(--space-4);
-    font-size: var(--fs-body);
   }
 }
 /* Денежные и количественные поля — моноширинные с табличными цифрами. */
@@ -288,7 +290,7 @@
    ломать опознание вместе со сменой цвета: так и вышло при первом прогоне
    этой правки — плашка стала красной, и проверка шкалы перестала её
    находить.
-   
+
    Плашка срока берёт тон своей ступени срочности. Прежде она была
    акцентной при любом сроке: слово говорило «просрочено на 27 дней», цвет
    — «всё как обычно» (аудит Б-4). Тон один на всю шкалу: тот же, что у
@@ -362,7 +364,7 @@
   color: var(--band-ink);
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: var(--z-appbar);
 }
 /* Лока́п: знак и слово одной строкой, как у эталона. Знак свой — в языке
    набора значков; знак и слово эталона не воспроизводятся. */
@@ -454,7 +456,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 .appbar__more > summary::-webkit-details-marker { display: none; }
 .appbar__more[open] > summary { background: var(--band-track); }
 .appbar__menu { position: absolute; inset-block-start: calc(100% + var(--space-2));
-  inset-inline-end: 0; z-index: 12; min-inline-size: 200px;
+  inset-inline-end: 0; z-index: var(--z-menu); min-inline-size: 200px;
   display: flex; flex-direction: column; padding: var(--space-1);
   background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--radius-md); box-shadow: var(--shadow-2); }
@@ -480,7 +482,6 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
   background: var(--surface);
   border-top: 1px solid var(--line);
   box-shadow: var(--tabbar-shadow);
-  z-index: 100;
 }
 .tabbar__item {
   display: flex;
@@ -535,7 +536,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 .tabbar__more > summary::-webkit-details-marker { display: none; }
 .tabbar__more[open] > summary { color: var(--accent); }
 .tabbar__menu { position: absolute; inset-block-end: calc(100% + var(--space-2));
-  inset-inline-end: var(--space-3); z-index: 12; min-inline-size: 200px;
+  inset-inline-end: var(--space-3); z-index: var(--z-menu); min-inline-size: 200px;
   display: flex; flex-direction: column; padding: var(--space-1);
   background: var(--surface); border: 1px solid var(--line);
   border-radius: var(--radius-md); box-shadow: var(--shadow-2); }
@@ -604,7 +605,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
    шапки две, и каждая, закреплённая по top: 0, встала бы поверх соседней:
    надзаголовок «Внутреннее» и имена колонок сошлись бы в одну строку. Тот же
    капкан для подвала был описан и обойдён, а для шапки — только описан. */
-.estimate thead { position: sticky; top: 0; z-index: 2; }
+.estimate thead { position: sticky; top: 0; z-index: var(--z-sticky); }
 .estimate thead th {
   height: var(--row-h);
   padding: 0 var(--space-3);
@@ -674,7 +675,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 /* Итоги закреплены снизу (норматив 5.4). Липкость объявлена на группе, а не
    на ячейках: итогов три строки, и каждая, закреплённая по bottom: 0,
    встала бы поверх соседней. */
-.estimate tfoot { position: sticky; bottom: 0; z-index: 2; }
+.estimate tfoot { position: sticky; bottom: 0; z-index: var(--z-sticky); }
 
 /* Колонка правки. Ширина по содержимому: кнопка «Править» короткая, и
    резервировать под неё долю таблицы значило бы отнять её у наименования —
@@ -789,7 +790,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 /* Затемнение под листом. Токен --overlay до сих пор существовал без
    потребителя: лист жил только в витрине. */
 .scrim {
-  position: fixed; inset: 0; z-index: 10;
+  position: fixed; inset: 0; z-index: var(--z-bar);
   background: var(--overlay);
   border: 0;
   transition: opacity var(--dur-base) var(--ease);
@@ -797,7 +798,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 
 .sheet {
   position: fixed;
-  z-index: 11; inset-inline: 0; bottom: 0;
+  z-index: var(--z-sheet); inset-inline: 0; bottom: 0;
   display: flex; flex-direction: column; gap: var(--space-4);
   padding: var(--space-4);
   padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
@@ -975,7 +976,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 /* Колонка названия не уезжает с прокруткой дней: отрезок в конце месяца
    иначе принадлежит неизвестно какому этапу. */
 .gantt__name {
-  position: sticky; inset-inline-start: 0; z-index: 1;
+  position: sticky; inset-inline-start: 0; z-index: var(--z-raised);
   display: flex; align-items: center; gap: var(--space-2);
   min-inline-size: 0; padding-inline: var(--space-3);
   block-size: 100%; background: var(--surface);
@@ -1075,7 +1076,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
    одной над своим числом, а ширина назначена токеном, а не числом в двух
    местах сразу. */
 .gantt__pct {
-  position: sticky; inset-inline-end: 0; z-index: 1;
+  position: sticky; inset-inline-end: 0; z-index: var(--z-raised);
   display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
   gap: 2px;
   block-size: 100%; padding-inline: var(--space-3);
@@ -1866,7 +1867,7 @@ button.appbar__link { gap: var(--space-1); border: 0; background: none;
 /* Полоса подтверждения. Прилипает к низу списка и появляется вместе с первой
    отметкой: до неё она заняла бы место, ничего не сообщая. */
 .accept__bar {
-  position: sticky; inset-block-end: 0; z-index: 2;
+  position: sticky; inset-block-end: 0; z-index: var(--z-sticky);
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   padding: var(--space-3);
   border: 1px solid var(--line); border-radius: var(--radius-lg);
@@ -2332,7 +2333,7 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
 .objecttile__link:hover { color: var(--accent); }
 /* Орган статуса поднимается над растяжкой ссылки: иначе нажатие по нему
    уходило бы в открытие объекта. */
-.objecttile__status { position: relative; z-index: 1; }
+.objecttile__status { position: relative; z-index: var(--z-raised); }
 
 /* Обложка держит пропорцию, а не высоту: при жёсткой высоте снимок с
    телефона обрезается по-разному на каждой ширине колонки. */
@@ -2607,7 +2608,7 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
    -------------------------------------------------------------------------- */
 .feedback__open {
   position: fixed;
-  z-index: 9;
+  z-index: var(--z-fab);
   inset-inline-end: var(--space-4);
   bottom: var(--space-4);
   box-shadow: var(--shadow-2);
@@ -2865,7 +2866,7 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
 
 /* Нижняя панель стоит над кнопкой замечания: её список «Ещё» раскрывается
    вверх, в ту же зону, и кнопка закрывала нижний пункт списка. */
-.tabbar { z-index: 10; }
+.tabbar { z-index: var(--z-bar); }
 
 /* Кнопка замечания на телефоне — значок без подписи у левого края над
    нижней панелью (пункт 7.1). Справа стоят суммы и доли: числа продукта
@@ -2928,7 +2929,7 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
 /* Полоса вкладок прилипает к верху окна (пункт 7.2): на телефоне вкладка
    длиннее экрана, и без полосы под рукой к соседней вкладке листали назад. */
 @media (max-width: 480px) {
-  .tabs { position: sticky; inset-block-start: 0; z-index: 3; background: var(--bg); }
+  .tabs { position: sticky; inset-block-start: 0; z-index: var(--z-tabs); background: var(--bg); }
 }
 
 /* Перечень этапов (пункт 7.5): «Обзор» и вкладка «Работа» на телефоне. */
@@ -3030,7 +3031,7 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
 
 /* Просмотр снимков во весь экран: снимок, подпись «раздел · дата» и счёт,
    листание кнопками, стрелками и свайпом. */
-.viewer { position: fixed; inset: 0; z-index: 11; display: grid;
+.viewer { position: fixed; inset: 0; z-index: var(--z-sheet); display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--space-3);
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
   background: var(--surface); touch-action: pan-y; }
@@ -3119,3 +3120,28 @@ button.score:hover { border-block-start-color: var(--accent); color: var(--accen
 .filelist__meta { font-size: var(--fs-sm); color: var(--ink-3); }
 .filelist__desc { font-size: var(--fs-sm); color: var(--ink-2); }
 .filelist__acts { display: flex; gap: var(--space-2); margin-block-start: var(--space-1); }
+
+/* --- Бригады: контроль работ ------------------------------------------------ */
+.t-strong { font-weight: 600; }
+.crews__stages { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; }
+.link-button { display: inline-flex; align-items: center; gap: var(--space-2); padding: 0; border: 0;
+  background: none; font: inherit; color: var(--accent); cursor: pointer; text-align: left; }
+.link-button:hover { text-decoration: underline; }
+.link-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+
+/* --- Недельный отчёт по объекту ---------------------------------------------- */
+.weekly__head { display: flex; justify-content: space-between; align-items: flex-start;
+  gap: var(--space-4); flex-wrap: wrap; }
+.weekly__table td, .weekly__table th { vertical-align: middle; }
+.weekly__photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.weekly__photos img { display: block; inline-size: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+  border-radius: var(--radius-md); border: 1px solid var(--line); }
+@media print {
+  .weekly-screen { display: none !important; }
+  .weekly .table-scroll { overflow: visible; }
+  .weekly .estimate thead { position: static; }
+  .weekly .estimate tr, .weekly__photos li { break-inside: avoid; }
+  .weekly section { break-inside: avoid; }
+  .weekly__photos { grid-template-columns: repeat(4, 1fr); }
+}

@@ -22,7 +22,7 @@ import type {
   CreateClient, CreateProject, CreateWorker,
   SmsCodeIssued, Unit, UpdateMeasureRoom, UpdateWorkStage, WorkerRow, WorkStage, CreateWorkStage,
   AcceptanceView, CreateAcceptance, Reversal,
-  AccountingView, MoneyState, TrancheStatus,
+  AccountingView, CrewControlView, MoneyState, TrancheStatus,
   PhotoReport, ReportBatch,
   CloseTranche, CreatePayment, CreateTranche, TrancheView, UpdateClient,
   EstimateSectionNode, MoveEstimateItem, UpdateEstimateItem, UpdateSupervision,
@@ -46,6 +46,7 @@ import {
   PREPAYMENT_NUMBER,
   inboxItems, адресПункта, актБезПодписи, разделБезЭтапа, разделСегодня, свойЧекОтклонён, чекЧерновик,
   ВИДЫ_ОЧЕРЕДИ,
+  CREW_IDLE_THRESHOLD_DAYS, crewControl,
 } from "@priyomka/domain";
 import snapshot from "./demo/snapshot.json" with { type: "json" };
 import { естьСнимок, снимокОбъекта } from "./demo/photos.js";
@@ -1506,6 +1507,62 @@ const СТАТУС_ПО_СОСТОЯНИЮ: Record<MoneyState, TrancheStatus> = 
   "оплачен частично": "CLOSED",
   оплачено: "PAID",
 };
+
+/**
+ * Контроль бригад в демонстрации.
+ *
+ * Слепок снят 05.10.2026, а все его этапы закончились к августу: на
+ * сегодняшний день ни один из них не идёт, и экран показал бы одни «свободна»,
+ * то есть ничего. Поэтому график сдвигается так, чтобы сегодня шли два
+ * последних этапа слепка («Плиточные работы» и «Чистовая отделка»), а
+ * приёмки слепка — единственные факты работы — стоят на сегодняшнем дне.
+ * Сдвиг один на весь график: порядок и длительность этапов сохраняются.
+ */
+const ДЕНЬ_В_ГРАФИКЕ = "2026-07-18";
+
+export async function fetchCrewControl(): Promise<CrewControlView> {
+  await pause(180);
+  const сегодня = new Date().toISOString().slice(0, 10);
+  const сдвиг = Math.round(
+    (Date.parse(`${сегодня}T00:00:00.000Z`) - Date.parse(`${ДЕНЬ_В_ГРАФИКЕ}T00:00:00.000Z`)) / 86_400_000,
+  );
+  const сдвинуть = (day: string): string =>
+    new Date(Date.parse(`${day}T00:00:00.000Z`) + сдвиг * 86_400_000).toISOString().slice(0, 10);
+
+  const записи = приёмкаR99("OWNER").batches.flatMap((batch) =>
+    batch.lines.map((line) => ({
+      brigadeId: batch.brigade.id,
+      brigadeName: batch.brigade.name,
+      projectCode: "R-99",
+      amount: kopecks(line.amount ?? "0"),
+      at: сегодня,
+      reversal: line.reversedAt !== null,
+    })));
+  const этапы = этапыR99().flatMap((stage) => stage.brigade === null ? [] : [{
+    brigadeId: stage.brigade.id,
+    brigadeName: stage.brigade.name,
+    projectCode: "R-99",
+    stageName: stage.name,
+    startsOn: сдвинуть(stage.startsOn),
+    endsOn: сдвинуть(stage.endsOn),
+  }]);
+
+  return {
+    today: сегодня,
+    idleThresholdDays: CREW_IDLE_THRESHOLD_DAYS,
+    rows: crewControl(записи, этапы, сегодня).map((row) => ({
+      brigadeId: row.brigadeId,
+      brigadeName: row.brigadeName,
+      state: row.state,
+      runningStages: [...row.runningStages],
+      acceptedInWindow: row.acceptedInWindow,
+      accruedWeek: row.accruedWeek.toString(),
+      accruedTotal: row.accruedTotal.toString(),
+      lastAcceptedOn: row.lastAcceptedOn,
+      idleDays: row.idleDays,
+    })),
+  };
+}
 
 export async function fetchAccounting(): Promise<AccountingView> {
   await pause(220);

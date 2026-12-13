@@ -12,10 +12,10 @@ import {
   inviteIssuedSchema, personRowSchema, inboxSchema, inboxSeenSchema,
   leadCardSchema, measureViewSchema, repairTypeSchema,
   organizationSchema, projectFactsSchema, projectFileSchema, projectSummarySchema, smsCodeIssuedSchema, unitSchema, workerRowSchema,
-  workStageSchema, acceptanceViewSchema, trancheViewSchema, accountingViewSchema,
+  workStageSchema, acceptanceViewSchema, trancheViewSchema, accountingViewSchema, crewControlViewSchema,
   type AcceptanceView, type CreateAcceptance, type Reversal,
   type CloseTranche, type CreatePayment, type CreateTranche, type TrancheView,
-  type AccountingView, type UpdateClient,
+  type AccountingView, type CrewControlView, type UpdateClient,
   type ClientRow, type CreateClient, type CreateMeasureRoom, type CreateProject,
   type CreateWorker, type CreateWorkStage, type Dashboard, type DisplacedByImport,
   type ClosedTranches, type EstimateView, type ImportRecord,
@@ -655,6 +655,10 @@ export const markInboxSeen = (): Promise<InboxSeen> =>
 /** Бухгалтерия: деньги заказчиков по всему портфелю. Только руководителю. */
 export const fetchAccounting = (): Promise<AccountingView> =>
   request("/accounting", accountingViewSchema);
+
+/** Контроль бригад: кто из бригад на этапе ничего не сдаёт. Только руководителю. */
+export const fetchCrewControl = (): Promise<CrewControlView> =>
+  request("/crews", crewControlViewSchema);
 
 export const fetchLeads = (open: boolean): Promise<LeadBoard> =>
   request(`/leads?open=${String(open)}`, leadBoardSchema);
