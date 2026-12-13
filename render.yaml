@@ -37,10 +37,9 @@ services:
         value: development
       - key: AUTH_ECHO
         value: "1"
-      # Внутренний адрес базы Render. Пароль лежит в репозитории — смените
-      # его в панели Render и храните новый только в переменных сервиса.
+      # Neon Lakebase Postgres: прямая строка для миграций (без pooler).
       - key: DATABASE_URL
-        value: postgresql://priyomka_db_user:euRtl4m4wY61QfIYQdZUTO3EuKTVg2CG@dpg-dbg7vuavcj2c73belfeg-a/priyomka_db
+        value: postgresql://neondb_owner:npg_2RwnpPdfmHv3@ep-dry-salad-bjln1p8s.c-3.eu-west-2.aws.neon.tech/neondb?sslmode=require
       # Файлы на бесплатном плане живут в эфемерной файловой системе и
       # исчезают при пересоздании инстанса.
       - key: STORAGE_DIR

@@ -13,6 +13,10 @@
     "lint": "eslint .",
     "dev": "pnpm -r --parallel dev"
   },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
+  },
   "devDependencies": {
     "@eslint/js": "^9.18.0",
     "@types/node": "^22.10.5",
