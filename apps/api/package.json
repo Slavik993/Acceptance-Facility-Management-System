@@ -18,6 +18,7 @@
     "@nestjs/core": "^11.0.5",
     "@nestjs/platform-fastify": "^11.0.5",
     "@prisma/client": "^6.2.1",
+    "prisma": "^6.2.1",
     "@priyomka/contracts": "workspace:*",
     "@priyomka/domain": "workspace:*",
     "@priyomka/importer": "workspace:*",
@@ -28,7 +29,6 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "prisma": "^6.2.1",
     "tsc-alias": "^1.8.10"
   }
 }

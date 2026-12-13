@@ -24,4 +24,5 @@ ENV PORT=10000
 COPY --from=build /repo /repo
 EXPOSE 10000
 # Миграции применяются перед запуском: база поднимается с нуля одной командой.
-CMD ["sh", "-c", "pnpm --filter @priyomka/api run db:push && pnpm --filter @priyomka/api run start"]
+# Клиент Prisma генерируется перед db:push — в runtime он не сгенерирован.
+CMD ["sh", "-c", "pnpm --filter @priyomka/api run prisma:generate && pnpm --filter @priyomka/api run db:push && pnpm --filter @priyomka/api run start"]
