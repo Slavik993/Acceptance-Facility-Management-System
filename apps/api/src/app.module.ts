@@ -43,6 +43,7 @@ import { InboxController } from "./inbox/inbox.controller";
 import { FilesService } from "./files/files.service";
 import { FilesController } from "./files/files.controller";
 import { FileStorage, LocalFileStorage } from "./common/file-storage";
+import { SupabaseFileStorage } from "./common/supabase-file-storage";
 import { FeedbackService } from "./feedback/feedback.service";
 import { FeedbackController } from "./feedback/feedback.controller";
 import { FeedbackExportController } from "./feedback/feedback-export.controller";
@@ -80,9 +81,18 @@ import { HealthController } from "./health.controller";
     InboxService,
     FilesService,
     FeedbackService,
-    // Хранилище файлов подключается портом: смена реализации на S3 при
-    // переезде в облако (план 6.1) — правка этой одной строки.
-    { provide: FileStorage, useClass: LocalFileStorage },
+    // Хранилище файлов подключается портом. Supabase Storage — при заданных
+    // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY, иначе локальная файловая
+    // система (разработка, обратная совместимость).
+    {
+      provide: FileStorage,
+      useFactory: (): FileStorage => {
+        if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+          return new SupabaseFileStorage();
+        }
+        return new LocalFileStorage();
+      },
+    },
   ],
 })
 export class AppModule {}

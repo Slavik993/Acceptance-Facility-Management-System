@@ -24,6 +24,5 @@ ENV PORT=10000
 COPY --from=build /repo /repo
 EXPOSE 10000
 # Миграции применяются перед запуском: база поднимается с нуля одной командой.
-# Клиент Prisma генерируется перед db:push — в runtime он не сгенерирован.
-# Neon Lakebase Postgres: прямая строка (без pooler) для миграций.
-CMD ["sh", "-c", "pnpm --filter @priyomka/api run prisma:generate && pnpm --filter @priyomka/api run db:push && pnpm --filter @priyomka/api run start"]
+# Клиент Prisma уже сгенерирован в шаге сборки — здесь только db:push.
+CMD ["sh", "-c", "pnpm --filter @priyomka/api run db:push && pnpm --filter @priyomka/api run start"]
