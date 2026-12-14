@@ -271,10 +271,16 @@ export function Contacts({ role }: { role: Role }): React.JSX.Element {
           называют содержимое, и третье имя того же экрана — «Справочник» —
           ничего не добавляло. Ряд держит одно действие. */}
       <div className="section-head section-head--action">
-        <button type="button" className="btn btn--primary" onClick={() => { setAdding(true); }}>
-          <svg className="icon" aria-hidden="true"><use href="#i-plus" /></svg>
-          {завести("контакт")}
-        </button>
+        {ownerLevel(role) ? (
+          <button type="button" className="btn btn--primary btn--block btn--touch" onClick={() => { setAdding(true); }}>
+            <svg className="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+            {завести("контакт")}
+          </button>
+        ) : (
+          <p className="t-sm t-muted">
+            Заведение контактов доступно руководителю.
+          </p>
+        )}
       </div>
 
       {added !== null && (

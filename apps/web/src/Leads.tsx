@@ -115,7 +115,6 @@ export function Leads({ onOpenProject }: { onOpenProject: (code: string) => void
             )}
           </label>
           <label className="selectwrap">
-            <span className="field__label">Заявки</span>
             <select
               id="leads-scope"
               className="input"

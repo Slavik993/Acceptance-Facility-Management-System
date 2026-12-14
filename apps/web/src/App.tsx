@@ -7,7 +7,6 @@ import {
   setProjectStatus, errorMessage,
 } from "./api.js";
 import { SignIn } from "./SignIn.js";
-import { Dashboard } from "./Dashboard.js";
 import { FilteredEventFeed } from "./FeedFilter.js";
 import { Contacts } from "./Contacts.js";
 import { Leads } from "./Leads.js";
@@ -18,6 +17,7 @@ import { Roadmap } from "./Roadmap.js";
 import { ProjectList } from "./ProjectList.js";
 import { StatusSheet } from "./StatusSheet.js";
 import { ProjectCard } from "./ProjectCard.js";
+import { NewLeadSheet } from "./NewLeadSheet.js";
 import { PLANNED_SECTIONS, SECTIONS, type Section } from "./sections.js";
 import { Documents } from "./Documents.js";
 import { Settings } from "./Settings.js";
@@ -102,7 +102,7 @@ export function App({ замечанияВПродукте = true }: { заме�
      навигации не у всех, и вошедший не должен стоять на разделе, которого
      в его шапке нет. Начальное значение здесь, поправка по роли — ниже,
      когда роль уже известна: до загрузки пользователя её знать неоткуда. */
-  const [section, setSection] = useState<Section>("home");
+  const [section, setSection] = useState<Section>("projects");
   const [opened, setOpened] = useState<ProjectSummary | null>(null);
   const [вкладка, setВкладка] = useState<Вкладка>("overview");
   /* Отбор экрана из адреса (этап Э8, ДР-1): пункт очереди ведёт на список
@@ -125,12 +125,14 @@ export function App({ замечанияВПродукте = true }: { заме�
   const [feedOpen, setFeedOpen] = useState(false);
   const [events, setEvents] = useState<ProjectEvent[] | null>(null);
   const [adding, setAdding] = useState(false);
+  const [addingLead, setAddingLead] = useState(false);
   /** Объект, которому меняют статус из реестра. Лист тот же, что на карточке. */
   const [статусУ, setСтатусУ] = useState<ProjectSummary | null>(null);
   const [статусИдёт, setСтатусИдёт] = useState(false);
   /* Отказ смены статуса из реестра — в листе, рядом с полем «Ждём» (ДР-4).
      Прежде отказ здесь не ловился вовсе: лист молча оставался открытым. */
   const [статусОшибка, setСтатусОшибка] = useState<string | null>(null);
+  const today = new Date().toISOString().slice(0, 10);
 
 
   const load = (): void => {
@@ -298,11 +300,6 @@ export function App({ замечанияВПродукте = true }: { заме�
     setSection(next);
   };
 
-  const openProjects = (status: ProjectStatus | null): void => {
-    setFilter(status);
-    go("projects");
-  };
-
   /** Объект открывается с «Обзора»: вкладка прежнего объекта к новому не
    *  относится. */
   const открыть = (project: ProjectSummary): void => {
@@ -403,6 +400,7 @@ export function App({ замечанияВПродукте = true }: { заме�
         : []),
       { label: "Документы", onSelect: () => { setOpened(null); setSection("documents"); } },
       { label: "Что дальше", onSelect: () => { setOpened(null); setSection("roadmap"); } },
+      { label: "Контакты", onSelect: () => { setOpened(null); setSection("contacts"); } },
     ];
   /* Заказчику из служебного открыт выход и «Как пользоваться»:
       настройки организации, шаблоны её документов и дорожная карта —
@@ -606,30 +604,9 @@ export function App({ замечанияВПродукте = true }: { заме�
   return (
     <>
       {header}
-      {section === "home" && (
-        <>
-          {/* Заводит объекты руководитель. Показанная прорабу кнопка вела в
-              лист, который отказывал первым же запросом: первичное действие,
-              оканчивающееся отказом, хуже отсутствующего — оно выглядит
-              поломкой продукта, а не границей роли. */}
-          {cover("Главная", [], ownerLevel(state.user.role) ? (
-            <button type="button" className="btn btn--primary" onClick={() => { setAdding(true); }}>
-              <svg className="icon" aria-hidden="true"><use href="#i-plus" /></svg>
-              {завести("объект")}
-            </button>
-          ) : null)}
-          <Dashboard
-            projects={state.projects}
-            onOpenProjects={openProjects}
-            onOpenLeads={() => { setSection("requests"); }}
-            onOpen={открыть}
-            onAdd={() => { setAdding(true); }}
-          />
-        </>
-      )}
       {section === "projects" && (
         <>
-          {cover("Проекты", ["Главная", "Проекты"], ownerLevel(state.user.role) ? (
+          {cover("Проекты", [], ownerLevel(state.user.role) ? (
             <button type="button" className="btn btn--primary" onClick={() => { setAdding(true); }}>
               <svg className="icon" aria-hidden="true"><use href="#i-plus" /></svg>
               {завести("объект")}
@@ -670,7 +647,12 @@ export function App({ замечанияВПродукте = true }: { заме�
           показывать ему доску, которая ответит отказом, незачем. */}
       {section === "requests" && (
         <>
-          {cover("Заявки", ["Главная", "Заявки"])}
+          {cover("Заявки", ["Главная", "Заявки"], ownerLevel(state.user.role) ? (
+            <button type="button" className="btn btn--primary" onClick={() => { setAddingLead(true); }}>
+              <svg className="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+              {завести("заявка")}
+            </button>
+          ) : null)}
           {/* Доска живёт в общем контейнере, как и прочие разделы. Без него
               она прижималась к краю окна полем в ноль вместо 24 px, не имела
               предельной ширины и не получала отбивку от обложки: правило
@@ -734,11 +716,11 @@ export function App({ замечанияВПродукте = true }: { заме�
       {/* Разделы без своего экрана ведут на «Что дальше»: там названа
           стадия, на которой раздел появится. Пустая заглушка сообщила бы
           «здесь ничего нет», а этот экран сообщает «здесь будет и когда». */}
-      {PLANNED_SECTIONS.some((key) => key === section) && (
+      {PLANNED_SECTIONS.some((item) => item.key === section) && (
         <>
-          {cover(SECTIONS.find((item) => item.key === section)?.label ?? "Что дальше", [
+          {cover(PLANNED_SECTIONS.find((item) => item.key === section)?.label ?? "Что дальше", [
             "Главная",
-            SECTIONS.find((item) => item.key === section)?.label ?? "Что дальше",
+            PLANNED_SECTIONS.find((item) => item.key === section)?.label ?? "Что дальше",
           ])}
           <Roadmap />
         </>
@@ -768,6 +750,12 @@ export function App({ замечанияВПродукте = true }: { заме�
       )}
       {adding && (
         <NewProjectSheet onClose={() => { setAdding(false); }} onCreated={projectAdded} />
+      )}
+      {addingLead && (
+        <NewLeadSheet
+          onClose={() => { setAddingLead(false); }}
+          onCreated={(): void => { setAddingLead(false); }}
+        />
       )}
       {/* Смена статуса из реестра. Лист и запрос те же, что на карточке
           объекта; меняется только место вызова. Строка реестра обновляется
