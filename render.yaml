@@ -26,6 +26,7 @@ services:
     # Контекст сборки — корень репозитория: образ собирает воркспейс целиком.
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
+    buildCommand: pnpm --filter @priyomka/api run prisma:generate && pnpm --filter @priyomka/api run db:push && pnpm --filter @priyomka/api run start
     healthCheckPath: /health
     envVars:
       # Стендовый режим: кода подтверждения на площадке пока нет, отправитель
