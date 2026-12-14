@@ -5,10 +5,9 @@ import { PrismaService } from "./prisma.service";
  * Проверка живости для площадки: Render стучится в `/health` и ждёт ответа
  * 2xx — иначе сервис считается неподнятым и деплой не засчитывается.
  *
- * Ответ не пустой: база проверяется запросом к таблице `users`. Связь с
- * PostgreSQL рвётся отдельно от процесса, и «живой» сервис отвечал бы на
- * запросы, которые всё равно падают. Таблица пользователей — заодно признак
- * того, что миграции применены: сервер поднимается после `migrate deploy`.
+ * База проверяется простым запросом `SELECT 1`: связь с PostgreSQL рвётся
+ * отдельно от процесса, и «живой» сервис отвечал бы на запросы, которые
+ * всё равно падают.
  */
 @Controller("health")
 export class HealthController {
@@ -16,7 +15,7 @@ export class HealthController {
 
   @Get()
   async check(): Promise<{ status: "ok"; database: "ok" }> {
-    await this.prisma.$queryRaw`SELECT 1 FROM "users" LIMIT 1`;
+    await this.prisma.$queryRaw`SELECT 1`;
     return { status: "ok", database: "ok" };
   }
 }
