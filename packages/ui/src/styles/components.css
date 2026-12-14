@@ -231,7 +231,7 @@
 
 /* Выпадающий список с нашим шевроном вместо системной стрелки: она разная
    в каждой операционной системе и ломает ряд полей одинаковой высоты. */
-.selectwrap { position: relative; display: inline-flex; align-items: center; }
+.selectwrap { position: relative; display: inline-flex; flex-direction: column; gap: var(--space-1); }
 .selectwrap .input { inline-size: 100%; padding-inline-end: var(--space-6); appearance: none; }
 .selectwrap__chevron { position: absolute; inset-inline-end: var(--space-2);
   color: var(--ink-3); pointer-events: none; }

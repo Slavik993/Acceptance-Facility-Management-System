@@ -20,9 +20,11 @@ export const SECTIONS = [
   { key: "requests", label: "Заявки", icon: "#i-request" },
   { key: "projects", label: "Проекты", icon: "#i-object" },
   { key: "contacts", label: "Контакты", icon: "#i-people" },
-  { key: "accounting", label: "Бухгалтерия", icon: "#i-money" },
   { key: "crews", label: "Бригады", icon: "#i-people" },
 ] as const;
+
+/** Бухгалтерия перенесена в «Ещё»: раздел редкий, не нужен на каждый день. */
+export const ACCOUNTING_SECTION = "accounting" as const;
 
 /**
  * Разделы, за которыми ещё нет экрана: ведут на «Что дальше».
