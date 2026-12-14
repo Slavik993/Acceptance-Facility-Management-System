@@ -39,7 +39,7 @@ export const PLANNED_SECTIONS: readonly Section[] = [];
    закреплён эталоном (пять разделов и «Ещё») и стережётся проверкой обхода.
    Документы организации — настройка компании, и живут они там же, где
    настройки. */
-export type Section = (typeof SECTIONS)[number]["key"] | "settings" | "roadmap" | "documents" | "feedback";
+export type Section = (typeof SECTIONS)[number]["key"] | "settings" | "roadmap" | "documents" | "feedback" | "accounting";
 
 /**
  * Что появится дальше. Один список на весь продукт: и разделы шапки, и

@@ -132,10 +132,6 @@ export function App({ замечанияВПродукте = true }: { заме�
      Прежде отказ здесь не ловился вовсе: лист молча оставался открытым. */
   const [статусОшибка, setСтатусОшибка] = useState<string | null>(null);
 
-  /** Сегодняшний день считается один раз на сеанс и передаётся вниз:
-   *  два экрана не должны разойтись на границе суток. */
-  const today = new Date().toISOString().slice(0, 10);
-
 
   const load = (): void => {
     void (async () => {
@@ -624,7 +620,6 @@ export function App({ замечанияВПродукте = true }: { заме�
           ) : null)}
           <Dashboard
             projects={state.projects}
-            today={today}
             onOpenProjects={openProjects}
             onOpenLeads={() => { setSection("requests"); }}
             onOpen={открыть}

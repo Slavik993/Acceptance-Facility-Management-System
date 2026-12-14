@@ -287,14 +287,12 @@ const ACTIVE: readonly ProjectStatus[] = ["NEW", "IN_PROGRESS", "WAITING_CLIENT"
 
 export function Dashboard({
   projects,
-  today,
   onOpenProjects,
   onOpenLeads,
   onOpen,
   onAdd,
 }: {
   projects: ProjectSummary[];
-  today: string;
   onOpenProjects: (status: ProjectStatus | null) => void;
   onOpenLeads: () => void;
   onOpen: (project: ProjectSummary) => void;
