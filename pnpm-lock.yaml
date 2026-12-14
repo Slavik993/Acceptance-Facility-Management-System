@@ -14,6 +14,9 @@ importers:
       '@neon/env':
         specifier: ^2.1.23
         version: 2.1.23
+      prisma:
+        specifier: ^6.2.1
+        version: 6.19.3(typescript@5.9.3)
     devDependencies:
       '@eslint/js':
         specifier: ^9.18.0
